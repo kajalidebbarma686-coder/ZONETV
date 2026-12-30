@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>XYZ Auto Sender</title>
+  <title>Zoom TV</title>
+  <meta name="application-name" content="Zoom TV">
+  <meta name="apple-mobile-web-app-title" content="Zoom TV">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#262626">
+
+  <!-- Dynamic App Icon for Home Screen -->
+  <link id="appIcon" rel="icon" type="image/png">
+  <link id="appleIcon" rel="apple-touch-icon">
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; user-select: none; -webkit-user-select: none; }
     body {
@@ -211,7 +220,7 @@
   <!-- Secret 10-Tap Hide & Seek Modal -->
   <div class="modal" id="secretModal" onclick="event.stopPropagation()">
     <div class="modal-box">
-      <h3>Secret Firebase & Image Setup</h3>
+      <h3>Zoom TV - Secret Setup</h3>
 
       <div class="sec-title">1. Firebase Link Setup</div>
       <div class="input-group">
@@ -242,6 +251,44 @@
     const UART_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
     const UART_TX_CHAR = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
 
+    // Generate Custom Zoom TV App Icon automatically
+    function createAppIcon() {
+      const c = document.createElement("canvas");
+      c.width = 192;
+      c.height = 192;
+      const ctx = c.getContext("2d");
+
+      // Dark rounded background
+      ctx.fillStyle = "#1c1c1c";
+      ctx.fillRect(0, 0, 192, 192);
+
+      // Gold/Yellow TV Screen Frame
+      ctx.fillStyle = "#ffeb00";
+      ctx.fillRect(28, 36, 136, 92);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "#8d5524";
+      ctx.strokeRect(28, 36, 136, 92);
+
+      // Play/Signal Triangle inside screen
+      ctx.fillStyle = "#e53935";
+      ctx.beginPath();
+      ctx.moveTo(82, 62);
+      ctx.lineTo(118, 82);
+      ctx.lineTo(82, 102);
+      ctx.closePath();
+      ctx.fill();
+
+      // Zoom TV Text at bottom
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 24px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("ZOOM TV", 96, 164);
+
+      const iconUrl = c.toDataURL("image/png");
+      document.getElementById("appIcon").href = iconUrl;
+      document.getElementById("appleIcon").href = iconUrl;
+    }
+
     const defaultFlagSVG = `<svg width="110" height="80" viewBox="0 0 110 80">
       <path d="M22,22 Q38,12 52,26 L44,54 Q30,42 16,52 Z" fill="#e53935" stroke="#111" stroke-width="3.5"/>
       <path d="M88,22 Q72,12 58,26 L66,54 Q80,42 94,52 Z" fill="#e53935" stroke="#111" stroke-width="3.5"/>
@@ -251,7 +298,6 @@
       <polygon points="55,10 50,20 60,20" fill="#e53935"/><polygon points="55,65 49,54 61,54" fill="#e53935"/>
     </svg>`;
 
-    // 10-Tap Secret Menu Logic
     let tapCount = 0;
     let tapResetTimer = null;
 
@@ -279,40 +325,3 @@
       document.getElementById("secretModal").style.display = "none";
     }
 
-    function toggleHide(id) {
-      const el = document.getElementById(id);
-      el.type = (el.type === "password") ? "text" : "password";
-    }
-
-    function saveSettings() {
-      localStorage.setItem("fbUrl", document.getElementById("fbUrl").value.trim().replace(/\/$/, ""));
-      localStorage.setItem("fbRoom", document.getElementById("fbRoom").value.trim());
-      closeSecret();
-    }
-
-    function saveImg(event, sideKey) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          canvas.width = 250;
-          canvas.height = 180;
-          canvas.getContext("2d").drawImage(img, 0, 0, 250, 180);
-          localStorage.setItem("img_" + sideKey, canvas.toDataURL("image/jpeg", 0.75));
-          updateDisplaySide(sideKey);
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function updateDisplaySide(sideKey) {
-      const savedImg = localStorage.getItem("img_" + sideKey);
-      const box = document.getElementById("frameBox");
-      box.innerHTML = savedImg ? `<img src="${savedImg}">` : defaultFlagSVG;
-
-      document.getElementById("letX").classList.remove("active-axis");
-      document.getElementById("letY").classList.remove("active-axis");
