@@ -9,7 +9,6 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#262626">
 
-  <!-- Dynamic App Icon for Home Screen -->
   <link id="appIcon" rel="icon" type="image/png">
   <link id="appleIcon" rel="apple-touch-icon">
 
@@ -251,25 +250,21 @@
     const UART_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
     const UART_TX_CHAR = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
 
-    // Generate Custom Zoom TV App Icon automatically
     function createAppIcon() {
       const c = document.createElement("canvas");
       c.width = 192;
       c.height = 192;
       const ctx = c.getContext("2d");
 
-      // Dark rounded background
       ctx.fillStyle = "#1c1c1c";
       ctx.fillRect(0, 0, 192, 192);
 
-      // Gold/Yellow TV Screen Frame
       ctx.fillStyle = "#ffeb00";
       ctx.fillRect(28, 36, 136, 92);
       ctx.lineWidth = 8;
       ctx.strokeStyle = "#8d5524";
       ctx.strokeRect(28, 36, 136, 92);
 
-      // Play/Signal Triangle inside screen
       ctx.fillStyle = "#e53935";
       ctx.beginPath();
       ctx.moveTo(82, 62);
@@ -278,7 +273,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Zoom TV Text at bottom
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 24px sans-serif";
       ctx.textAlign = "center";
@@ -324,4 +318,13 @@
       document.getElementById("fbRoom").type = "password";
       document.getElementById("secretModal").style.display = "none";
     }
+
+    function toggleHide(id) {
+      const el = document.getElementById(id);
+      el.type = (el.type === "password") ? "text" : "password";
+    }
+
+    function saveSettings() {
+      const rawUrl = document.getElementById("fbUrl").value.trim().replace(/\/+$/, "");
+
 
